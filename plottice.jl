@@ -41,7 +41,9 @@ function pltfrSinf(numex::Int=1)
     return p
 end
 
-nodec(N,d) = ntuple(_->N+1,d) # center node index
+noded(i,d) = ntuple(_->i,d) # diagonal node index
+nodec(N,d) = noded(div(N+1,2),d) # center node index
+nodex(h,d) = ntuple(i -> i == 1 ? h : zero(h), d) # vertical shifts
 
 "fig 5: norm difference between S_inf and S_N"
 function pltH2conv(Ns::Vector{Int64}, d::Int=2, numex::Int=1)
@@ -49,24 +51,24 @@ function pltH2conv(Ns::Vector{Int64}, d::Int=2, numex::Int=1)
     w = exp10.(LinRange(-2,0,5000)) # lol pass filter
     rinf = frSinf(w,d,numex)
     ninf = norm2(w,rinf)
-    cases = [(M=N->N, bc=Cyc(), msc=:white, mc=:steelblue),
-             (M=N->2N+1, bc=Acy(), msc=:steelblue, mc=:white)]
-    for c in cases
-        ndiff = [abs(norm2(w, frSN(c.M(N),nodec(N,d),nodec(N,d),w,c.bc,numex)) - ninf) for N in Ns]
+    cc = [(bc=Cyc(), msc=:white, mc=:steelblue),
+          (bc=Acy(), msc=:steelblue, mc=:white)]
+    for c in cc
+        ndiff = [abs(norm2(w, frSN(N,nodec(N,d),nodec(N,d),w,c.bc,numex)) - ninf) for N in Ns]
         scatter!(Ns, ndiff;
                  markerstrokecolor=c.msc, markercolor=c.mc, label="")
     end
     return p
 end
 
+# Ns = vcat(55:3:64, 123:10:153) # vcat(17:2:23, 123:10:153)
 "fig 6: frequency response of S_N for varying N"
-function pltFRSN(Ns::Vector{Int64}, d::Int=2)
+function pltFRSN(Ns::Vector{Int64}, d::Int=2, bc::BC=Cyc())
     p = plot(xlims=(1e-2,1e2), ylims=(1e-5,2),
              yscale=:log10, xscale=:log10,)
     w = [10.0^t for t in range(-2.0,2.0,10000)]
     for N in Ns
-        # r = frSN(N,nodec(N,d),nodec(N,d),w,Cyc())
-        r = frSN(2N+1,nodec(N,d),nodec(N,d),w,Acy())
+        r = frSN(N,nodec(N,d),nodec(N,d),w,bc)
         plot!(w, abs.(r);
               palette=:Blues,
               label="N="*string(N), legend=:bottomright)
@@ -76,18 +78,15 @@ function pltFRSN(Ns::Vector{Int64}, d::Int=2)
 end
 
 "fig 7,8: frequency response of S_N from varying w location to center node"
-function pltFRSNh(N::Int)
+function pltFRSNh(N::Int, d::Int=2, bc::BC=Cyc())
     p = plot(legend=false)
     w = [10.0^t for t in range(-2.0,0.0,5000)]
-    for h = 0:N
-        r = frSN(N,(N+1-h,N+1),(N+1,N+1),w,Cyc())
-        # r = frSN(N,N+1-h,N+1,w,Cyc());
-        # r = frSN(2N+1,(N+1-h,N+1),(N+1,N+1),w,Acy())
-        # r = frSN(2N+1,N+1-h,N+1,w,Acy())
-        # r = frSN(2N+1,(N+1+h,N+1),(N+1,N+1),w,Acy())
-        # r = frSN(2N+1,N+1+h,N+1,w,Acy())
+    ic = div(N+1,2)
+    for h = 0:ic
+        r = frSN(N,nodec(N,d).-nodex(h,d),nodec(N,d),w,bc)
+        # r = frSN(N,nodec(N,d).+nodex(h,d),nodec(N,d),w,Acy())
         plot!(w,abs.(r);
-              palette=palette(:Blues,N+1),
+              palette=palette(:Blues,ic+1),
               xlims=(1e-2,1), ylims=(1e-8,1),
               xscale=:log10, yscale=:log10)
         display(p)
@@ -95,15 +94,13 @@ function pltFRSNh(N::Int)
     return p
 end
 
-function pltIRSNh(N::Int)
+function pltIRSNh(N::Int, bc::BC)
     p = plot(layout=(2,1),legend=false)
     for h = 10:N
-        # t,r = irSN(N,(N+1-h,N+1),(N+1,N+1),Cyc())
-        # r1 = irSN(N,N+1-h,N+1,Cyc())[2]
-        # t,r = irSN(2N+1,(N+1-h,N+1),(N+1,N+1),Acy())
-        # r1 = irSN(2N+1,N+1-h,N+1,Acy())[2]
-        t,r = irSN(2N+1,(N+1+h,N+1),(N+1,N+1),Acy())
-        r1 = irSN(2N+1,N+1+h,N+1,Acy())[2]
+        t,r = irSN(N, nodec(N,2).-nodex(h,d), nodec(N,d),bc)
+        r1 = irSN(N, nodec(N,1).-nodex(h,1), nodec(N,1),bc)[2]
+        # t,r = irSN(N, nodec(N,2).+nodex(h,d), nodec(N,d),Acy())
+        # r1 = irSN(N, nodec(N,1).+nodex(h,1), nodec(N,1),Acy())[2]
         plot!(t,r; subplot=1, palette=palette(:Blues,N-9))
         plot!(t,r1; subplot=2, palette=palette(:Blues,N-9))
         display(p)

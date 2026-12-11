@@ -12,5 +12,5 @@ include("bctype.jl")
 include("lettucef.jl")
 include("lettucet.jl")
 
-export Sinf, pctf, frSinf, norm2, modeSN, frSN, irSN, Cyc, Acy, simlat, simstr, laplat, incstr
+export Sinf, pctf, frSinf, norm2, modeSN, frSN, irSN, BC, Cyc, Acy, simlat, simstr, laplat, incstr
 end

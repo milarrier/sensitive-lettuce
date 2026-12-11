@@ -2,7 +2,7 @@
 
 Julia code accompanying the article:
 
-> Mi and Pates, *Sensitivity over lattices*, arXiv, 2026.
+> *Sensitivity over infinite and finite lattices*
 
 The code computes the frequency and time domain response of the networked
 control system over square lattices (infinite and finite, 2D and 1D, 
@@ -26,10 +26,17 @@ include("plottice.jl")              # defines the figure functions only
 pltSinf(); pltNyq()                 # Fig.3 left
 pltSinf(1); pltNyq()                # Fig.3 right
 pltfrSinf()                         # Fig.4
-pltH2conv(primes(60,100))           # Fig.5
-pltFRSN(primes(60,100))             # Fig.6 left
-pltFRSN(primes(60,100),1)           # Fig.6 right
-pltFRSNh(61)                        # Fig.7,8
+pltH2conv(2*primes(60,100).+1)      # Fig.5
+Ns=vcat(55:3:64, 123:10:153);
+pltFRSN(Ns,2,Cyc())                 # Fig.6 top left
+pltFRSN(Ns,1,Cyc())                 # Fig.6 bot left
+Ns=vcat(17:2:23, 123:10:153);
+pltFRSN(Ns,2,Acy())                 # Fig.6 top right
+pltFRSN(Ns,1,Acy())                 # Fig.6 bot right
+pltFRSNh(61,2,Cyc())                # Fig.7 left
+pltFRSNh(61,1,Cyc())                # Fig.7 right
+pltFRSNh(61,2,Acy())                # Fig.8 left
+pltFRSNh(61,1,Acy())                # Fig.8 right
 t,v=simlat(61,Cyc()); pltSIM(t,v)   # Fig.9 left
 t,v=simlat(21,Acy()); pltSIM(t,v)   # Fig.9 right
 pltSIMf(t,v)			    # Fig.10
@@ -44,11 +51,11 @@ include("SensitiveLettuce.jl")
 using .SensitiveLettuce
 
 w = 10 .^ range(-2, 0, length = 400)
-r = frSN(23, (17, 19), (13, 11), w, Acy())   # 23x23 lattice mixed boundary
+r = frSN(23, (17,19), (13,11), w, Acy())   # 23x23 lattice mixed boundary
 ```
 
 Node indices are an integer for string and a tuple for lattice. For example
-`frSN(23, 17, 29, w, Cyc())` and `fr(23, (17,19), (29,31), w, Cyc())`.
+`frSN(23, 17, 13, w, Cyc())` and `fr(23, (17,19), (13,11), w, Cyc())`.
 
 ## Files
 
@@ -56,6 +63,6 @@ Node indices are an integer for string and a tuple for lattice. For example
 |---|---|
 | `SensitiveLettuce.jl` | The module: loads packages, includes the files below |
 | `bctype.jl` | Boundary-condition types (`Cyc`, `Acy`) |
-| `lettucef.jl` | frequency response over infinite `frSinf` and finite `frSN` lattices |
+| `lettucef.jl` | Frequency response over infinite `frSinf` and finite `frSN` lattices |
 | `lettucet.jl` | ODE-based time-domain simulations over lattices `simlat` and strings `simstr` |
-| `plottice.jl` | plot functions |
+| `plottice.jl` | Plot functions |

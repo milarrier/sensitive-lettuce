@@ -21,9 +21,9 @@ norm2(w,r) = sqrt(integrate(w, (abs.(r)).^2)/π)
 
 "coefficients of 1D finite cyclic sensitivity function"
 function modeSN(N::Int, k::Int, m::Int, ::Cyc)
-    i = 0:2N
-    σ = @. sin(π*i/(2N+1))^2
-    ϕ = @. cos(2π*(k-m)*i/(2N+1))/(2N+1) # cis(-2π*(k-m)*i/(2N+1))/(2N+1)
+    i = 0:N-1
+    σ = @. sin(π*i/N)^2
+    ϕ = @. cos(2π*(k-m)*i/N)/N # cis(-2π*(k-m)*i/N)/N
     # Hermitian so the sum in frSN() will be alright and I get Real ϕ
     return σ,ϕ
 end
